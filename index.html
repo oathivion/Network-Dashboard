@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A local dashboard for exploring networking fundamentals using real operating-system data." />
+    <title>Network in Detail — Local Network Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="Network in Detail home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>Network <span>in Detail</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Dashboard sections">
+          <p class="nav-label">Explore</p>
+          <a class="nav-item active" href="#overview"><span class="nav-icon">⌂</span>Overview</a>
+          <a class="nav-item" href="#devices"><span class="nav-icon">▤</span>Neighbors <span class="nav-badge" id="sidebar-device-count">—</span></a>
+          <a class="nav-item" href="#network-details"><span class="nav-icon">⌘</span>Network details</a>
+          <a class="nav-item" href="#speed-test"><span class="nav-icon">↕</span>Speed test</a>
+        </nav>
+        <section class="network-card" aria-label="Active network">
+          <div class="network-card-top"><span class="network-icon">⌁</span><span class="live-badge">LOCAL</span></div>
+          <strong id="sidebar-network">Detecting…</strong>
+          <span id="sidebar-subnet">Waiting for network service</span>
+          <small>Read directly from this computer</small>
+        </section>
+        <div class="privacy-note">
+          <span>◈</span>
+          <p><strong>Local by design</strong>No account or sign-in. Inventory data stays on this computer.</p>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <button class="mobile-menu icon-button" id="mobile-menu" aria-label="Open navigation">☰</button>
+          <div class="breadcrumb"><span id="network-name">Active network</span><i>/</i><strong>Overview</strong></div>
+          <div class="topbar-actions">
+            <div class="sync-state"><i></i><span>Refreshes every 10 seconds</span></div>
+            <button class="refresh-button" id="refresh-button"><span class="refresh-icon">↻</span><span>Refresh now</span></button>
+          </div>
+        </header>
+
+        <div class="dashboard">
+          <div class="service-error" id="service-error" hidden></div>
+          <section class="hero">
+            <div>
+              <p class="eyebrow">LOCAL NETWORK OVERVIEW</p>
+              <h1>See how this network is configured.</h1>
+              <p>Live operating-system data, presented through the fundamentals that make a network work.</p>
+            </div>
+            <div class="last-updated"><span>Last observed</span><strong id="last-updated">Waiting…</strong></div>
+          </section>
+
+          <section class="stat-grid" aria-label="Network summary">
+            <article class="stat-card">
+              <div class="stat-icon device-stat">▤</div>
+              <div><span>Observed devices</span><strong id="stat-devices">—</strong><small>Local neighbor cache</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon online-stat">⌁</div>
+              <div><span>Active interface</span><strong class="stat-text" id="stat-interface">—</strong><small>Path to the network</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon traffic-stat">IP</div>
+              <div><span>Local IPv4 address</span><strong class="stat-code" id="stat-ip">—</strong><small>Identifies this host</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon health-stat">GW</div>
+              <div><span>Default gateway</span><strong class="stat-code" id="stat-gateway">—</strong><small>Route beyond this subnet</small></div>
+            </article>
+          </section>
+
+          <section class="content-grid">
+            <article class="panel devices-panel" id="devices">
+              <div class="panel-header">
+                <div>
+                  <h2>Observed network neighbors</h2>
+                  <p>Devices this computer has recently communicated with on the local network.</p>
+                </div>
+                <span class="passive-badge">PASSIVE DISCOVERY</span>
+              </div>
+              <div class="device-toolbar">
+                <label class="search-field"><span>⌕</span><input type="search" id="device-search" placeholder="Search IP, MAC, role or hostname…" /></label>
+              </div>
+              <div class="device-table-wrap">
+                <table class="device-table">
+                  <thead><tr><th>Device</th><th>State</th><th>IP address</th><th>MAC address</th><th>Evidence</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                  <tbody id="device-list"></tbody>
+                </table>
+                <div class="empty-state" id="empty-state" hidden><span>⌕</span><strong>No matching neighbors</strong><p>The neighbor cache may be empty until this computer communicates with other devices.</p></div>
+              </div>
+              <p class="discovery-note" id="discovery-note"></p>
+            </article>
+
+            <aside class="right-column">
+              <article class="panel gateway-panel">
+                <div class="panel-header compact">
+                  <div><h2>Gateway reachability</h2><p>A real ICMP ping from this computer</p></div>
+                  <span class="gateway-state unknown" id="gateway-status">Not tested</span>
+                </div>
+                <div class="gateway-diagram">
+                  <div><span>PC</span><small>This device</small></div>
+                  <i></i>
+                  <div><span>GW</span><small>Router</small></div>
+                  <i></i>
+                  <div class="muted-node"><span>WAN</span><small>Beyond LAN</small></div>
+                </div>
+                <p>A default gateway forwards packets whose destination is outside your local subnet.</p>
+              </article>
+
+              <article class="panel host-panel">
+                <div class="panel-header compact"><div><h2>Inspection host</h2><p>The computer running Network in Detail</p></div></div>
+                <div class="host-identity"><span class="device-avatar computer">PC</span><div><strong id="host-name">Detecting…</strong><small id="host-platform">Operating system</small><small id="host-adapter">Adapter</small><small id="host-mac">MAC</small><small id="host-wifi">Wireless details</small></div></div>
+                <div class="lease-row"><span>Lease obtained <strong id="lease-obtained">—</strong></span><span>Lease expires <strong id="lease-expires">—</strong></span></div>
+              </article>
+            </aside>
+          </section>
+
+          <section class="panel speed-panel" id="speed-test">
+            <div class="speed-intro">
+              <p class="eyebrow">ON-DEMAND INTERNET TEST</p>
+              <h2>Measure this connection</h2>
+              <p>Uses Cloudflare’s public test endpoint. It transfers approximately 12 MB and reveals your public IP to Cloudflare, just like visiting a website.</p>
+              <button class="speed-button" id="speed-test-button"><i>↕</i><span>Run speed test</span></button>
+              <small id="speed-test-status">Test runs only when requested</small>
+            </div>
+            <div class="speed-results" id="speed-results" hidden>
+              <article><span>↓</span><small>Download</small><strong id="speed-download">—</strong><em>Mbps</em></article>
+              <article><span>↑</span><small>Upload</small><strong id="speed-upload">—</strong><em>Mbps</em></article>
+              <article><span>◎</span><small>Latency</small><strong id="speed-latency">—</strong><em>ms</em></article>
+              <article><span>≈</span><small>Jitter</small><strong id="speed-jitter">—</strong><em>ms</em></article>
+              <div class="speed-meta"><span>Public IP <strong id="speed-public-ip">—</strong></span><span>Test server <strong id="speed-server">—</strong></span></div>
+            </div>
+          </section>
+
+          <section class="panel fundamentals-panel" id="network-details">
+            <div class="panel-header"><div><h2>Network details</h2><p>Values supplied by the active operating-system network configuration.</p></div></div>
+            <div class="fundamental-grid">
+              <article><span class="concept-icon">IP</span><div><small>IPv4 address</small><strong id="detail-ip">—</strong><p>The unique address assigned to this host on the local network.</p></div></article>
+              <article><span class="concept-icon">/</span><div><small>Subnet mask</small><strong id="detail-mask">—</strong><p>Separates the network portion of an address from the host portion.</p></div></article>
+              <article><span class="concept-icon">CIDR</span><div><small>Network range</small><strong id="detail-cidr">—</strong><p>Compact notation describing the local IPv4 network and prefix length.</p></div></article>
+              <article><span class="concept-icon">GW</span><div><small>Default gateway</small><strong id="detail-gateway">—</strong><p>The router used when traffic needs to leave the local subnet.</p></div></article>
+              <article><span class="concept-icon">DNS</span><div><small>DNS resolver</small><strong id="detail-dns">—</strong><p>Translates human-readable domain names into IP addresses.</p></div></article>
+              <article><span class="concept-icon">DHCP</span><div><small>DHCP</small><strong id="detail-dhcp">—</strong><p>Automatically supplies addresses and other network configuration.</p></div></article>
+              <article><span class="concept-icon">MAC</span><div><small>Interface MAC</small><strong id="detail-mac">—</strong><p>The layer-2 hardware address used on the local network segment.</p></div></article>
+              <article><span class="concept-icon">v6</span><div><small>IPv6 address</small><strong id="detail-ipv6">—</strong><p>A 128-bit address used by modern IP networks.</p></div></article>
+              <article><span class="concept-icon">NET</span><div><small>Network address</small><strong id="detail-network">—</strong><p>The first address identifying this subnet rather than a host.</p></div></article>
+              <article><span class="concept-icon">BC</span><div><small>Broadcast address</small><strong id="detail-broadcast">—</strong><p>The IPv4 address used to reach every host on this subnet.</p></div></article>
+              <article><span class="concept-icon">#</span><div><small>Usable IPv4 hosts</small><strong id="detail-hosts">—</strong><p>The theoretical host capacity derived from the subnet prefix.</p></div></article>
+              <article><span class="concept-icon">DHC</span><div><small>DHCP server</small><strong id="detail-dhcp-server">—</strong><p>The server that issued this host’s dynamic address lease.</p></div></article>
+              <article><span class="concept-icon">DNS</span><div><small>DNS suffix</small><strong id="detail-dns-suffix">—</strong><p>The local suffix appended when resolving short hostnames.</p></div></article>
+              <article><span class="concept-icon">PHY</span><div><small>Link rate</small><strong id="detail-link-speed">—</strong><p>The negotiated adapter link rate—not the same as internet throughput.</p></div></article>
+            </div>
+          </section>
+
+          <footer class="dashboard-footer"><span><i></i> Local inspection service</span><span>No simulated values · Speed-test traffic only on request</span></footer>
+        </div>
+      </main>
+    </div>
+
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside class="device-drawer" id="device-drawer" aria-hidden="true" aria-label="Device details">
+      <button class="drawer-close icon-button" id="drawer-close" aria-label="Close details">×</button>
+      <div id="drawer-content"></div>
+    </aside>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
